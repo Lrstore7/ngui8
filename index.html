@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daftar Rekening</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  h1 {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 4px;
+    font-size: 1.6rem;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .subtitle {
+    text-align: center;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+  }
+  .search-box {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: none;
+    font-size: 1rem;
+    margin-bottom: 10px;
+    outline: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .count {
+    text-align: center;
+    color: rgba(255,255,255,0.85);
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+  }
+  .section-label {
+    color: rgba(255,255,255,0.75);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 10px 0 6px;
+    padding: 0 2px;
+  }
+  .section-label.done-label {
+    margin-top: 18px;
+  }
+  .divider {
+    border: none;
+    border-top: 1.5px dashed rgba(255,255,255,0.35);
+    margin: 6px 0 4px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+  .card:hover { transform: translateY(-2px); }
+  .card.done-card {
+    opacity: 0.6;
+    background: #f4f4f4;
+  }
+  .info {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  .name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #2d2d3a;
+    word-break: break-word;
+  }
+  .card.done-card .name {
+    text-decoration: line-through;
+    color: #888;
+  }
+  .num {
+    color: #666;
+    font-size: 0.9rem;
+    margin-top: 2px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    padding: 3px 9px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+  .badge.DANA   { background: #118eea; }
+  .badge.OVO    { background: #4c2a86; }
+  .badge.GOPAY  { background: #00aa13; }
+  .badge.LINKAJA{ background: #e6232a; }
+  .btn-group {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn-app  { background: #6c5ce7; }
+  .btn-num  { background: #00b894; }
+  .btn-name { background: #fd9644; }
+  .btn.copied { background: #2ecc71 !important; }
+  .btn-done {
+    background: #27ae60;
+    font-size: 0.82rem;
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+  }
+  .btn-done:active { transform: scale(0.95); }
+  .btn-done.is-done {
+    background: #95a5a6;
+    cursor: default;
+  }
+  .btn-undo {
+    background: none;
+    border: 1.5px solid #aaa;
+    color: #666;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .btn-undo:hover { background: #eee; }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #2d2d3a;
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+    z-index: 999;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  @media (max-width: 480px) {
+    .card { flex-direction: column; align-items: stretch; }
+    .btn-group { flex-wrap: wrap; }
+    .btn { flex: 1; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>📋 Daftar Rekening</h1>
+  <div class="subtitle">Klik tombol untuk copy data · Centang ✔ jika sudah diproses</div>
+  <input type="text" class="search-box" id="searchInput" placeholder="🔍 Cari nama, nomor, atau aplikasi...">
+  <div class="count" id="count"></div>
+  <div id="pendingList"></div>
+  <div id="doneSection" style="display:none">
+    <hr class="divider">
+    <div class="section-label done-label">✔ Sudah diproses</div>
+    <div id="doneList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RAW = [
+  ["OVO","82218071523","ERY GUSMAN"],
+  ["DANA","085245002306","HUDARAHMAN"],
+  ["DANA","081291648964","Imanjailani"],
+  ["DANA","082180421392","dhany akbar"],
+  ["DANA","085263872223","Harry suryanto"],
+  ["DANA","082241527514","Hafidh Dzakyrisqo"],
+  ["DANA","085260204593","lianawati"],
+  ["DANA","082165194997","Bambang sucipto"],
+  ["DANA","087851025823","M HERI SATRIA PUTRA"],
+  ["DANA","087879801828","Riangunawan"],
+  ["DANA","081276691544","ADICANDRA"],
+  ["GOPAY","085277756173","SUIHARTONO"],
+  ["DANA","081212912675","ALDI HERVI IRAWAN"],
+  ["DANA","089633939535","septian shandi saputra"],
+  ["OVO","082165361894","RONI AMANDA PA"],
+  ["DANA","083842340476","Juanda"],
+  ["DANA","085277114001","Erfan Sriman Famarani Gulo"],
+  ["DANA","081245055123","AHMAD ROMADON"],
+  ["OVO","085693169995","Prihatin Dwi Purnomo"],
+  ["DANA","081260711925","Boy Juli rachmadani"],
+  ["DANA","082193138753","DIKA ANGGI RINALDO"],
+  ["DANA","082158797402","Muhammad wahyu effendi"],
+  ["GOPAY","081333377323","Ajat Sudrajat"],
+  ["OVO","0859121534040","Suryana"],
+  ["DANA","087873688065","Amriyah"],
+  ["DANA","089604680853","Kelpin Irawan"],
+  ["OVO","085742142322","Muhammad lutfi"],
+  ["OVO","0881037793565","I Kadek Agus Prasetya Yuda"],
+  ["DANA","085298125514","Maralo manurung"],
+  ["DANA","082181825197","Faizul azmi"],
+  ["DANA","085210898728","KRISTIAN TOGA MARULITUA M"],
+  ["DANA","0895329249767","Feri fadli"],
+  ["DANA","085778541451","mastunah"],
+  ["DANA","082154331771","Kasmir Anwar"],
+  ["OVO","081334366286","Asep dian prayoga"],
+  ["DANA","089510554781","Genta Muhammad Parid"],
+  ["DANA","081381650501","Ahmad yani"],
+  ["DANA","085777803425","ROMLAH"],
+  ["OVO","083831544112","MOH. MAHRUS"],
+  ["DANA","083874112550","Teuku Feisal Reiza"],
+  ["DANA","082166022203","Suhendri"],
+  ["DANA","085624960340","Ujang Irfan maulana"],
+  ["DANA","081268771021","Surya Dharmawan"],
+  ["DANA","089677639103","R.HAKIM PARLINDUNGAN TAMB"],
+  ["DANA","089519627304","Nuralamsyah"],
+  ["DANA","083134676100","Nurlayli"],
+  ["DANA","085211082332","Amoni o Hulu"],
+  ["DANA","082117098371","Dion Apriansa Simanjuntak"],
+  ["DANA","085814211821","Suharyadi"],
+  ["OVO","083876354789","ADE RAHMAN"],
+  ["GOPAY","085213871019","Ricky mujib Asful fauzi"],
+  ["DANA","081280533356","Ahmad Rasidin"],
+  ["DANA","082174028758","Zuliansyah"],
+  ["DANA","081346213069","Dwi Wahyono"],
+  ["DANA","088291477097","Yudi faturahman"],
+  ["DANA","082133436565","Adhen shohehu"],
+  ["DANA","081368783001","Muhammad Afdol"],
+  ["DANA","082142457018","MUHAMAD IBROH"],
+  ["DANA","087764429633","Darsito"],
+  ["DANA","0895611730669","sulianispd"],
+  ["DANA","089601935907","Yogisibuea"],
+  ["DANA","085333394943","SUJANI"],
+  ["DANA","082365953168","Rudi Hartono"],
+  ["DANA","081395040236","Mohamad Aang Sarifudin"],
+  ["DANA","085761018646","Adi Kurniawan"],
+  ["DANA","082199201013","Hernandes pratama harahap"],
+  ["DANA","0881025534235","Ubay dillah"],
+  ["DANA","088225130122","sawidi"],
+  ["DANA","085761494441","Devan Alingga Abda"],
+  ["DANA","082274458042","Sandri ahmat yani nadeak"],
+  ["DANA","082304039993","Agus suharya"],
+  ["DANA","082399900057","ansar"],
+  ["DANA","08885967305","AFIF AZIZI"],
+  ["DANA","081283058856","Pandu Purwoko S T"],
+  ["GOPAY","081283286503","Aang hunaefi"],
+  ["DANA","085380051777","Elbo wahyu haryansyah"],
+  ["DANA","085264299262","M al amin"],
+  ["DANA","081274522007","dody setiawan"],
+  ["DANA","082147966226","Romindo br simanungkalit"],
+  ["DANA","081270551700","Joni kusuma wijaya"],
+  ["DANA","0838762553672","apriandi ganda sipayung"],
+  ["DANA","082272346009","Ronaldo Anles Simanullang"],
+  ["DANA","0895355352301","ALIFI"],
+  ["DANA","085725506667","JAMAATI"],
+  ["DANA","083852514525","Satria Hermawan"],
+  ["DANA","085274231966","muhammad arifin"],
+  ["DANA","083823058845","MAWADDA ANISAH"],
+  ["DANA","083165747213","danar iswanto"],
+  ["DANA","081268464931","Egon eykel nadapdap"],
+  ["DANA","081224742878","M irfan"],
+  ["GOPAY","082293476380","Amalia Kartika"],
+  ["DANA","082277814797","Malikul fajri hs"],
+  ["DANA","085229723556","subandi"],
+  ["DANA","085750780726","Ahmad Harmain"],
+  ["DANA","081211907374","TAOPIK GOZALI"],
+  ["DANA","083197257117","Yeni"],
+  ["DANA","085750240060","Ricky Christian Mangatta"],
+  ["DANA","081286830909","Sutanto"],
+  ["DANA","081267800888","Hendriko"],
+  ["DANA","082154345505","Muhamad yusuf"],
+  ["DANA","082121117896","Budiman sujatnika"],
+  ["DANA","081319975083","Zepri lumban raja"],
+  ["DANA","081285277167","MOCH FIQRYALWIANSYAH"],
+  ["DANA","081235069824","Achmad fakih"],
+  ["DANA","082189282378","Nanang subagyo"],
+  ["DANA","088804946630","Saivul Revian"],
+  ["DANA","082369290012","Tuah Frans Efendi Hutapea"],
+  ["OVO","089516497738","Ucup Supriadi"],
+  ["DANA","08974230007","fikih genta megawandana d"],
+  ["DANA","082176822657","Windy yanhar"],
+  ["DANA","087892243929","Tomy Andhika Kurniawan"],
+  ["DANA","081225877939","PARIYADI"],
+  ["DANA","081295911314","Rizki Pebrianto"],
+  ["DANA","081272010665","FEBRIANSYAH SAPUTRA S"],
+  ["DANA","081236400053","Andrian kaspari"],
+  ["DANA","085695181733","HANDRU"],
+  ["DANA","0895401062271","Darsini"],
+  ["DANA","081361275151","Sigit Ramlan"],
+  ["DANA","0895604661930","muhamad rapli"],
+  ["DANA","085524757635","Hendria andriani"],
+  ["DANA","081244777900","Ismail Rahman"],
+  ["DANA","085211586136","Supardi"],
+  ["DANA","087888807112","Endang lukman"],
+  ["DANA","085642677611","Anton wahyono"],
+  ["OVO","085865817787","DWI PRASETYO"],
+  ["DANA","085893973600","Adisma saputra"],
+  ["DANA","085717835834","Agus jelanto"],
+  ["DANA","082142311962","Subairi"],
+  ["DANA","085803476375","Banu prasetyo"],
+  ["DANA","081288083025","Darman"],
+  ["OVO","085394099949","Saiful binjanati"],
+  ["GOPAY","085646444574","Arifin oktapiadi"],
+  ["DANA","085810969297","Fikri"],
+  ["DANA","089518826479","SUPRIYADI"],
+  ["DANA","082277724413","Riko setiawan"],
+  ["DANA","089514382689","I MADE MUFFIN CARLOS"],
+  ["DANA","085754502124","Gunawan Setiyaji"],
+  ["DANA","081239241683","Mustihan anwar"],
+  ["DANA","0895352950117","A. MUH.ALIF"],
+  ["DANA","085226448534","M SOlikin"],
+  ["DANA","085798247653","Samsudin"],
+  ["DANA","081375219006","Sismadi"],
+  ["DANA","081239932117","M Fathur Rohman"],
+  ["DANA","0895370402000","Hidayatullah"],
+  ["DANA","087877759065","Subandi"],
+  ["DANA","081466711016","Hendrik Saputra"],
+  ["GOPAY","082333333040","Zulhan Habibi"],
+  ["DANA","082278780797","Kurniasandi utama"],
+  ["DANA","081252031141","AHMAD SHOFIYUDIN"],
+  ["DANA","08989156228","Chaisar andre erlangga"],
+  ["DANA","085275654810","Ardiansah"],
+  ["DANA","0895413749519","Doni chaniago putra"],
+  ["OVO","081229855003","Agung Dwi Raharjo A md"],
+  ["DANA","085158906449","Tb parchan shofarsyam"],
+  ["DANA","081363756945","REYHANS JHERIMY FASHA"],
+  ["DANA","082225952527","Lutfi restu prasetya wijaya"],
+  ["DANA","081325361080","Brahaztian wiyabadi sampurna"],
+  ["DANA","082192889132","Ismail"],
+  ["DANA","083870493120","Riyan ragil"],
+  ["DANA","082132426635","Wawan setiawan"],
+  ["DANA","085360083979","TRIS WANDI WIJAYA"],
+  ["DANA","081263457181","Ilham pradana"],
+  ["DANA","081328094848","MIEKE WULANDARI"],
+  ["GOPAY","083193166335","Supihadi"],
+  ["GOPAY","081289324100","Sean John Zanderecza"],
+  ["DANA","082267367905","Satrio wiranto marundruri"],
+  ["GOPAY","081224447400","Haris Ksatria P"],
+  ["DANA","082297258574","REZA FAJAR MAULANA"],
+  ["DANA","082117078662","Ade sumarno"],
+  ["OVO","085792569446","IDEWA MADEDWIPAYANA"],
+  ["DANA","0895343129462","Kirnadi"],
+  ["DANA","082351463726","REZY NOPENDRA"],
+  ["DANA","082349607848","Rando"],
+  ["DANA","082178347839","Aditya Rhamadhan"],
+  ["DANA","082127973839","Abdul Azis"],
+  ["DANA","085287117172","Faiqabdullah"],
+  ["DANA","082363645811","REDI SAPUTRA"],
+  ["DANA","085863943992","Fiqri Fadilah"],
+  ["DANA","083199518874","MIKO"],
+  ["DANA","082273799023","Faisal ahmad nasution"],
+  ["OVO","085716530915","Haerudin"],
+  ["DANA","081375742107","HENDRA GANDI DAULAY"],
+  ["DANA","082274308890","Ilzen Sinaga"],
+  ["DANA","085339921902","Endrayanto"],
+  ["OVO","081931984646","Ardiantoro"],
+  ["DANA","082111830150","Tassia Cahaya"],
+  ["DANA","085269707986","Novi yanto"],
+  ["DANA","081220897328","Febi Pebriaristiadi"],
+  ["DANA","082164917662","Ebenezer damanik"],
+  ["DANA","081936676221","I Gede Ranya"],
+  ["DANA","081213798751","Maruli tua Siagian"],
+  ["DANA","081262422396","M.aidil Pembauran Luris"],
+  ["DANA","082285444454","Roni robinhot sianipar"],
+  ["DANA","085859967399","Siswo"],
+  ["DANA","081318098813","jajang setiawan"],
+  ["DANA","081368318134","Rizky maulana akbar"],
+  ["DANA","082288080027","Ferianto"],
+  ["DANA","082192685797","Muhammad hairin"],
+  ["DANA","082227085254","82227085254"],
+  ["GOPAY","082290644279","JANWAR DUTHA PRATAMA TONAPA"],
+  ["DANA","081360165366","Aris Putra Laia"],
+  ["DANA","085222779776","Ngadi saputra"],
+  ["DANA","085893119939","Romadoni"],
+  ["DANA","085269935611","Agus suheru"],
+  ["GOPAY","082167267726","RIJOIS RIANTO PANJAITAN"],
+  ["DANA","081251591993","Sumiati"],
+  ["DANA","089616392267","Darul Hadi"],
+  ["DANA","085771726479","Yogi danu saputra"],
+  ["DANA","082276365086","Vivi Sri wahyuni"],
+  ["DANA","089647464614","Ragil Prakarsa"],
+  ["DANA","081916603918","Ibnu hidayatulloh"],
+  ["DANA","083825479153","Wanto"],
+  ["OVO","089653437331","saidalwi"],
+  ["DANA","087777545568","SULFIKAR"],
+  ["DANA","082284939957","Antonio Krisnawan"],
+  ["DANA","081278426510","INSANUL KIROM"],
+  ["DANA","085194442450","Reza satria lubis"],
+  ["DANA","087746253209","A NUR ABDILLAH"],
+  ["DANA","081998356149","Romadoni"],
+  ["DANA","085363999404","Hidayatul Hamid"],
+  ["OVO","082118537118","tedi muhtar"],
+  ["DANA","085794909535","Eman sulaeman"],
+  ["DANA","081258708895","HAMRULLAH"],
+  ["GOPAY","083825501321","BAYU BASTIAN"],
+  ["DANA","082112736507","Adi sukamto"],
+  ["DANA","081385995967","Ridhol wahani"],
+  ["DANA","082385842927","Petrus Seprialdi Siregar"],
+  ["DANA","085855443321","Moh faiz alkarim"],
+  ["OVO","082384623423","Achmad Faisal siregar"],
+  ["DANA","082261690003","vionida rosalin br daman"],
+  ["GOPAY","083801443439","Muhamad rizal"],
+  ["OVO","081949519095","Dedi sutomo"],
+  ["DANA","081396518613","Muhammad Andrian"],
+  ["GOPAY","081252660008","MUHAMMAD FUAD"],
+  ["DANA","082218495731","Lilis suryani"],
+  ["DANA","082111971049","Alberth zeriko h butar b"],
+  ["DANA","081212351211","SYAFRIAL"],
+  ["DANA","082127977068","ALAN SUTARLAN"],
+  ["DANA","088905042017","Jayadi"],
+  ["DANA","082177755378","NELSON HABIBI"],
+  ["DANA","085343742532","Samsul fajri"],
+  ["DANA","087872551597","Rika anggrailina. amd. ke"],
+  ["DANA","081365125933","Fajri alkautsar"],
+  ["DANA","085967074866","herwan"],
+  ["GOPAY","082274184431","Dika candra devi"],
+  ["DANA","085879416230","pikri nurhidayat"],
+  ["DANA","081649370041","Ramadani"],
+  ["DANA","089635090994","Muarif ambawi"],
+  ["OVO","081584030692","Ali akbar"],
+  ["DANA","082119970005","PURWANTO"],
+  ["DANA","085834362473","Yogi fernanda"],
+  ["DANA","082176265028","muhammad riki nugraha"],
+  ["DANA","0895370858746","Aditya prabowo"],
+  ["DANA","085777493681","Eko purnomo"],
+  ["DANA","082279673549","Bambang Triono"],
+  ["DANA","085887028017","Rudiansyah"],
+  ["OVO","085124847751","imron ashadi"],
+  ["DANA","081937220480","ISKAK"],
+  ["GOPAY","085860195659","MUHAMAD ZAQIA RAMDHAN"],
+  ["DANA","081382664974","Bayu septa"],
+  ["DANA","089685048718","Slamet riyadi"],
+  ["DANA","085658250100","Tendi soehaendi"],
+  ["DANA","082157358001","Taufiq hidayat"],
+  ["DANA","087777767708","YOUEX"],
+  ["DANA","081369112558","Singgih purnomo"],
+  ["DANA","087735388062","Bambang rianto"],
+  ["DANA","081377056186","Erwin Arjuna Sembiring"],
+  ["DANA","085778178794","HERUDIN"],
+  ["DANA","082287043411","romi junelis putra"],
+  ["DANA","081263775812","barkah al akbar"],
+  ["DANA","081221639978","Ferry Pratama"],
+  ["DANA","082167467161","Fadel Muhammad"],
+  ["DANA","085240552278","Muhammad Rahmat Haikal kh"],
+  ["GOPAY","085934298840","BAGUS BASTOMI"],
+  ["DANA","085716576438","Aldi saparudin"],
+  ["DANA","081377223336","DARLIANTA SEMAIRING"],
+  ["DANA","081369448080","Ahmad Gunawan"],
+  ["DANA","082372971209","Fakhrul azmi aly"],
+  ["DANA","089687557414","firhan setyawan"],
+  ["DANA","081361797509","Siti Aminah"],
+  ["DANA","085242860622","Asdar Ali"],
+  ["DANA","085147584014","Anneu"],
+  ["DANA","085888397422","sofan sofiadi"],
+  ["DANA","082290353680","Riski Ari Halomoan"],
+  ["DANA","081333484352","Imam fawaid"],
+  ["GOPAY","085365800049","DIAN VERI"],
+  ["GOPAY","083827073037","JUNEIDI SIAGIAN"],
+  ["DANA","08987745885","Romi suganda"],
+  ["DANA","087820753824","Wartopo"],
+  ["DANA","082387313954","Bambang sutriyatna"],
+  ["DANA","0895328614515","Mei kartika sari"],
+  ["DANA","081555462638","Faizal Nurcahyo"],
+  ["DANA","081217285719","Edi Setiyo"],
+  ["OVO","081977618571","Ribut riyanto"],
+  ["DANA","085279083084","Rusliadi"],
+  ["DANA","082323697178","Ahmad fadoli"],
+  ["DANA","085890154351","Narmi"],
+  ["DANA","081389355464","Tedik gunawan"],
+  ["DANA","082253423241","Mahyudi"],
+  ["DANA","081933737886","supriyanto"],
+  ["OVO","085794481063","Ujang saepudin"],
+  ["DANA","0895358232643","Sujono"],
+  ["DANA","082280018698","Hariyanto"],
+  ["DANA","082260414098","Dandi Pradana lubis"],
+  ["DANA","081289507987","Junico Saputra"],
+  ["OVO","085370909684","ROHIMAH SARAGIH"],
+  ["DANA","081324776211","Abdul Halim"],
+  ["DANA","088983949571","AHMADUN MUJI ZAHID"],
+  ["DANA","081277023920","Siman ita sembiring"],
+  ["DANA","082280924960","RANDIKA"],
+  ["DANA","085211913130","Donny Andreas Sinaga"],
+  ["DANA","082276731854","SAMUEL RONAL PANGIHUTAN M"],
+  ["OVO","083867543255","Shani Mubarak Aziz"],
+  ["DANA","085258221141","Aji pamungkas"],
+  ["DANA","087885869555","ALI NURDIN"],
+  ["DANA","085263731845","jamal ikramudin"],
+  ["DANA","082282417218","Hasan Muhtadi"],
+  ["GOPAY","082211322703","MUHAMMAD AZMI"],
+  ["DANA","082180004733","Roy jannatan"],
+  ["DANA","081394808525","ATEP SUPRIADI"],
+  ["DANA","082285087399","MOHD ZULFAN ALHAFIZ"],
+  ["DANA","081378474521","M.mukhlis"],
+  ["GOPAY","089521401451","jumardin"],
+  ["DANA","089680906660","Mohammad Ramli fauzan"],
+  ["DANA","082282487750","Sugiarto"],
+  ["DANA","089688600292","Riswandy"],
+  ["DANA","088272891404","MUHAMMAD ARI KUSUMA"],
+  ["GOPAY","085126447861","Umar"],
+  ["DANA","081574945590","RATU FITRI YULIANI"],
+  ["DANA","083824812987","Nur kholis"],
+  ["DANA","082297506469","Andi setia budi"],
+  ["DANA","081287315785","I komang suarnata"],
+  ["GOPAY","082170001765","Sumariadi"],
+  ["DANA","081260762518","RIKY SISWANTO"],
+  ["DANA","082164666376","Amrizal"],
+  ["OVO","082275381007","Ive samuel sipahutar"],
+  ["DANA","082284773845","MAYA OKTAVIA SILALAHI"],
+  ["DANA","085763103591","Agung dwi cahyo"],
+  ["GOPAY","081356576557","aman perangin angin"],
+  ["DANA","081378939589","HARIPARASIAN RAJAGUKGUK"],
+  ["DANA","081915912439","GUSNIATI"],
+  ["OVO","083137168506","Fadilah Riski Akbar"],
+  ["GOPAY","08816418847","Muhamad Rizky Ramadhan"],
+  ["DANA","083809848373","ADRIANES"],
+  ["DANA","085281888850","REVHINDO RIZKY MAULANA"],
+  ["DANA","081270366285","ADITIYA PRATAMA"],
+  ["DANA","083123978595","Nur Hakiki"],
+  ["DANA","082134362330","eko prasetyo"],
+  ["DANA","08985959582","NURBAETI"],
+  ["DANA","089671509195","Farhan pebriansyah"],
+  ["DANA","085757260274","MUH. FATHAN RESKI RAMADHAN"],
+  ["DANA","082115789699","Agung gunawan"],
+  ["DANA","085711324589","Indrawan Putra"],
+  ["DANA","082276326556","Ari Rahmansyah Putra"],
+  ["DANA","082319246971","Syahrul Hidayat"],
+  ["DANA","082175932019","MASNUR DJUFRI"],
+  ["DANA","082133450957","komariah"],
+  ["DANA","081398924009","Ugih sugiharto"],
+  ["DANA","089616435374","himawan sutanto"],
+  ["DANA","081374362133","YOGA FASENDRA"],
+  ["DANA","085700218809","wahyudi"],
+  ["DANA","081944834785","RIYAN KURNIA PRATAMA"],
+  ["DANA","085753928217","M AMIN KUDBI"],
+  ["DANA","085972842169","BAYU SETIAWAN"],
+  ["DANA","085246085775","Nisam A Md"],
+  ["DANA","083824866898","Doni setiawan"],
+  ["DANA","082342055538","Sarbintara"],
+  ["DANA","087841744335","Michel Fransiscus"],
+  ["DANA","085373486335","Finda Karina"],
+  ["DANA","081932100045","Musaffak"],
+  ["DANA","081973448312","Ismit pawadi"],
+  ["GOPAY","082228462862","Igo viski lisanto"],
+  ["DANA","085700127103","TONI HIDAYAT"],
+  ["GOPAY","089512510322","HAMIDAH"],
+  ["GOPAY","085601723984","krisdiono"],
+  ["DANA","089526540141","Eko saputra"],
+  ["DANA","085359108972","Mizri firman"],
+  ["DANA","088299170027","DENI ADITIA"],
+  ["DANA","082293581760","Priangga Panji Satriya"],
+  ["DANA","082252191665","Helen anni putri sagita"],
+  ["DANA","082385745075","Susan azari"],
+  ["DANA","083193621616","Khadijah Rimarwah"],
+  ["DANA","081268387959","abdurrahim"],
+  ["DANA","085794808507","Holid badrudin"],
+  ["DANA","081271405873","PERUANCIRAMA"],
+  ["DANA","087714616890","RAHMAT HIDAYAT"],
+  ["DANA","082181299293","Anilsyah putra"],
+  ["GOPAY","085700717863","Tuhariyanto"],
+  ["GOPAY","081398490563","Fahmi aulia rahman"],
+  ["DANA","081247575518","Ahmad"],
+  ["OVO","085331888802","Aji taufiq hidayat"],
+  ["DANA","085220511726","andi sutiar"],
+  ["DANA","081349613339","ALBANUS ANJAS"],
+  ["DANA","082193011000","Wulan saputri"],
+  ["DANA","085213002471","Yusnidar matondang"],
+  ["DANA","081274053326","Yusep hadinata"],
+  ["DANA","081296968316","Antonius Aloysius sugi"],
+  ["DANA","081226518753","saiful anwar"],
+  ["DANA","085710982011","Roy Pujianto"],
+  ["DANA","083890815858","Muhammad robbani assakri"],
+  ["DANA","089630339850","Jerry Yoppi Yudiansyah"],
+  ["DANA","085362781094","Freddi hasudungan"],
+  ["DANA","081214348336","cucu"],
+  ["DANA","083848129032","Sayyid muhammad hilman"],
+  ["OVO","085932146244","ELMATIANA"],
+  ["DANA","085246193735","ALDIALFIANOOR"],
+  ["DANA","082149687223","HARI BIRNA"],
+  ["DANA","082262315097","nurramdhiyani"],
+  ["DANA","081234500191","achmad faozi"],
+  ["GOPAY","081358528984","Muhamad deka aris"],
+  ["DANA","085729388020","Roni Irawan"],
+  ["DANA","088985943648","Rido Sihombing"],
+  ["DANA","082116780406","Eka riska hendrianti"],
+  ["DANA","82275485548","Rahmat iman"],
+  ["DANA","082299096335","MU ASRUL KURNIAWAN"],
+  ["DANA","082250045052","BUCHARI"],
+  ["DANA","085893789513","Rohim"],
+  ["DANA","085668893182","Riko sanjaya"],
+  ["DANA","087786545391","yoga pratama antonio reynaldi"],
+  ["DANA","085338460053","i Ketut kari diasa"],
+  ["DANA","085715013642","Edi Muhammad nur"],
+  ["GOPAY","082310835381","M FEBRIAN"],
+  ["DANA","082348769116","ACHMAD AMIRUDDIN B"],
+  ["DANA","083895322868","Ricky dermawan"],
+  ["DANA","087798854047","Untung junaedi"],
+  ["OVO","082239062972","Perdi"],
+  ["DANA","087726390066","MUHAMMAD MUSLIHUL HIKAM"],
+  ["GOPAY","85771781748","diki briyan adi saputra"],
+  ["DANA","85274979677","darpeny"],
+  ["OVO","81236686043","ALDI MANUAIN"],
+  ["OVO","85545208246","Ilham hidayatulloh"],
+  ["DANA","881027513818","Ridho Hardiansyah"],
+  ["DANA","81398449935","Agus gianto"],
+  ["DANA","895414817886","muhamad zaelul lubis"],
+  ["DANA","881025223150","M.Ardi syahbana"],
+  ["DANA","85210965119","Supriyanti"],
+  ["GOPAY","82189805207","Henock theodrik luther simanjuntak"],
+  ["DANA","81325686349","ZAKI PRIBADI"],
+  ["DANA","85270569185","Deka nadapdap"],
+  ["DANA","82167651201","EDI SATRIA TARIGAN"],
+  ["DANA","85275125124","widia khairani harahap"],
+  ["DANA","82301146081","Rizka Silva Nugraha"],
+  ["DANA","85736042157","ADI WASONO"],
+  ["DANA","895401747200","KRISNA YUDHA PUTRA SUSILO"],
+  ["DANA","85798368674","Zaenal bahtiar"],
+  ["DANA","82195699189","Muzakir Sumardi"],
+  ["GOPAY","85333334574","Ahmad muzzaka"],
+  ["DANA","82155330033","Hermanto"],
+  ["DANA","83831433705","Alan richardo januar"],
+  ["DANA","895339062974","Melita"],
+  ["GOPAY","82111174261","Fuji Fadilah"],
+  ["DANA","83897602896","WAHYU DiANTO"],
+  ["DANA","85246278757","MUHAMAD IQBAL"],
+  ["DANA","82182522633","ray fernando"],
+  ["DANA","82170173110","mariadon purba"],
+  ["DANA","89675983904","Akhmad sanusi"],
+  ["DANA","82273891721","hermanto harahap"],
+  ["DANA","85869778197","Ni kadek erawati"],
+  ["GOPAY","85853544514","Dicky ramadhan"],
+  ["DANA","85730518625","RIO VERY ARDIAN"],
+  ["GOPAY","895603376007","Wahyu arianto"],
+  ["DANA","85959264726","Suriani"],
+  ["DANA","82339247704","M RASYID RIDHO NASUTION"],
+  ["DANA","895604921704","Tantry Arinda wahyu"],
+  ["DANA","82126724010","Ardian Pratama Putra"],
+  ["DANA","85761936660","irawan"],
+  ["DANA","82216623769","Alfia tutNur putri"],
+  ["DANA","82197639213","Ramadhan Arsyad kasim"],
+  ["GOPAY","89664126786","Ahmad Tohari"],
+  ["DANA","82171355746","RAHMATIUL FIKRI"],
+  ["DANA","82234537378","Ariyadi"],
+  ["DANA","85340089721","ZAINUDIN BINJANATI"],
+  ["GOPAY","82311108579","Yosep Kurniawan"],
+  ["DANA","87781077778","Fitriyani Nur Amalia"],
+  ["OVO","82195686475","Hasmida"],
+  ["DANA","89637698169","M Yudha Nugraha"],
+  ["DANA","81368342852","sutirah"],
+  ["GOPAY","85169570851","Misna rohayati"],
+  ["DANA","82294035525","Bostan nando saragih"],
+  ["DANA","81266943390","Priyanto"],
+  ["DANA","81332467566","Parlin destori Simanjorang"],
+  ["DANA","83114697645","i wayan yogie pradiptha"],
+  ["DANA","82115820216","Nurwandi hidayatul maula"],
+  ["GOPAY","85767476510","said Alwi"],
+  ["OVO","82117126662","DENI KUSANDIANI S PA I"],
+  ["DANA","895337381181","garin nugroho"],
+  ["OVO","85713136746","RETNO WIYONO"],
+  ["DANA","85210909249","Feri Irawan"],
+  ["DANA","83820638520","Ujang setiawan"],
+  ["DANA","81210094372","Arief widodo"],
+  ["GOPAY","81234003955","Mario Pratama Putra Budi"],
+  ["DANA","89634363534","ahmad alimudin"],
+  ["DANA","85379300327","Alif Koja Dirham Ablastin"],
+  ["DANA","85142313619","Bela christina"],
+  ["GOPAY","85265322255","Billy Rakasiwi"],
+  ["DANA","82316463606","ikka ayu lestari"],
+  ["DANA","81228379574","Ansari husni"],
+  ["DANA","83861741176","Ramadhan java Dharnasta"],
+  ["DANA","82254622113","Amat Syahrani"],
+  ["DANA","895329007313","Sailindra"],
+  ["DANA","87871901823","KOMSIYAH"],
+  ["DANA","81379557885","ULIL ALBAB"],
+  ["DANA","82144310692","I PUTU SUDIRGA"],
+  ["DANA","83892542210","Ahmad bahri"],
+  ["DANA","82261121213","AMIRAH"],
+  ["DANA","87798854047","Untung junaedi"],
+  ["DANA","82368377555","M ARIE AFRYANDA"],
+  ["DANA","85718654277","prasojo"],
+  ["DANA","82281384633","Danu suhendrik"],
+  ["DANA","81254448185","Nurlina"],
+  ["DANA","81260374195","MUHAMMAD PAUZI"],
+  ["DANA","89624826516","Budianto"],
+  ["DANA","83853147983","Gunawan"],
+  ["GOPAY","81338001298","Hary haryanto"],
+  ["DANA","895704181394","Dimas Syahputra"],
+  ["OVO","82133902544","muhamad zaki fuadi"],
+  ["GOPAY","85715020424","rian apriawan"],
+  ["DANA","82283476604","Mulyansyah"],
+  ["OVO","87749945502","m. yusuf"],
+  ["GOPAY","82348769116","ACHMAD AMIRUDDIN B"],
+  ["DANA","85829328313","Nirma sari Mega irawan"],
+  ["DANA","85738594538","Usman ali"],
+  ["GOPAY","85358968876","Sutrisno"],
+  ["GOPAY","81262554420","muhammad iqbal maulana"],
+  ["DANA","82247267852","Syahrul Romadhon"],
+  ["DANA","81381741695","dea rizqi"],
+  ["DANA","85711601614","edi muh fuad"],
+  ["DANA","85810641217","azka munira"],
+  ["GOPAY","82138604229","Muhammad najib rifqi hasani"],
+  ["DANA","895630122569","Wildani azhar"],
+  ["DANA","82364758868","Vivi Natalia"],
+  ["DANA","81265173922","DIMAS FERDIAN MAULANA"],
+  ["GOPAY","89616423276","BRILLIANT LASO ANUGERAH BIRING"],
+  ["DANA","82213649423","Ngadiran"],
+  ["DANA","881027044217","Ronansah"],
+  ["DANA","89525222679","Mohamad amaludin latif"],
+  ["DANA","81999781249","Supyanto"],
+  ["DANA","81906691194","Syaiful anwar"],
+  ["DANA","82277531626","Suyetno"],
+  ["OVO","85299740547","Supardi"],
+  ["DANA","81340026899","Mohammad Agil"],
+  ["GOPAY","88286647883","Defki andriyan"],
+  ["OVO","8871511949","Ahmad Muhtar"],
+  ["DANA","82374295209","RINDIANI ELPHARIA"],
+  ["DANA","81367261904","Agung prayoga"],
+  ["DANA","85373199138","eni suryani"],
+  ["GOPAY","87821502104","dian maulana"],
+  ["DANA","85213546077","Ridwan"],
+  ["DANA","82336848853","leni nuraeni"],
+  ["DANA","81241279556","Manuel Sitorus"],
+  ["DANA","85384910109","Muhammad munawir"],
+  ["DANA","82297078785","Reja apriansah"],
+  ["DANA","85828723227","Rahmad setiawan"],
+  ["DANA","8997633500","Atun Nurjanah"],
+  ["DANA","81352845065","ANDI IRWANSYAH TAKDIR"],
+  ["DANA","85223317689","Pujiwati"],
+  ["DANA","81375072835","NORA SRI NITA PANJAITAN"],
+  ["DANA","85261636593","Adlisyah Yusri"],
+  ["DANA","85829343299","DIANTORO"],
+  ["GOPAY","8985944446","Lucky Fandikha Prasetya"],
+  ["DANA","85238455191","Darwin"],
+  ["DANA","81952821329","M Syah rul"],
+  ["DANA","85694634826","Dede runani"],
+  ["DANA","81319739931","Jamahi"],
+  ["DANA","89639721008","Wartono"],
+  ["DANA","85366028280","Kusnadi"],
+  ["DANA","81372991565","Oyong satria"],
+  ["DANA","85700688400","AGUNG ZAENUDIN NUR PARIODIMAN"],
+  ["DANA","895423630207","Mohammad irham juliyanto"],
+  ["OVO","85262463848","LINDA"],
+  ["DANA","85269696937","Dian firdaus"],
+  ["OVO","82343023003","Faisal"],
+  ["DANA","87892217813","bintang adhie nugraha"],
+  ["DANA","81392977996","Yusef Setiawan"],
+  ["GOPAY","89521923731","latif faturohman"],
+  ["GOPAY","85789758544","Rafly Fasya"],
+  ["DANA","895604944430","faisol"],
+  ["DANA","82246648055","Priskoja Amonda"],
+  ["DANA","83194868038","MARDIANA"],
+  ["DANA","85624956873","DIFA HERI FAHREZA"],
+  ["DANA","87850437344","M Zaiful bahri"],
+  ["DANA","85369105191","roni"],
+  ["DANA","83148675994","ilham mukharom"],
+  ["DANA","85269974797","Suhe ndri"],
+  ["DANA","83834937803","Ramandha Julian Pangestu"],
+  ["DANA","85704253852","Dede peri perdian"],
+  ["DANA","85693624525","Boto"],
+  ["DANA","85175154097","Sami al jaber"],
+  ["DANA","82274462700","HABIB AL HAFIZ SINGARIMBU"],
+  ["DANA","87760359691","irwan nasution"],
+  ["DANA","81321396421","EPIH NOPIANA"],
+  ["DANA","85762836937","Agust freddy uli tua gult"],
+  ["OVO","82326237965","Agus salim"],
+  ["DANA","85859247214","Abrori"],
+  ["DANA","82264641405","edy Nugroho"],
+  ["DANA","82141296062","Suyanto"],
+  ["DANA","81803375290","Sahrawi"],
+  ["GOPAY","82325568232","Muhammad Noer Andhika"],
+  ["DANA","82287755293","Muhamad Afdil"],
+  ["DANA","895322049627","Masluqul irvan"],
+  ["DANA","81318998292","Milah handayani"],
+  ["DANA","82311101993","Adryan revino syahputra"],
+  ["OVO","85268717516","DIAN SEPTIA LIAS"],
+  ["DANA","85790248027","Basori alwi"],
+  ["GOPAY","85545146674","Farel Maulana Syarif"],
+  ["DANA","82181444467","UMI YANTi"],
+  ["DANA","81272416219","Claudeo Halendea"],
+  ["DANA","81373984688","Ghina mefida"],
+  ["DANA","895347866095","Deo agung setiawan"],
+  ["DANA","85762379294","Ahmad habibi"],
+  ["DANA","85747908303","Ibnu nur fauzi"],
+  ["DANA","83895535719","Muhammad iman"],
+  ["DANA","85715806409","GUN GUN GUNAWAN"],
+  ["OVO","82387660259","Adryan revino syahputra"],
+  ["DANA","85788085142","Ecih"],
+  ["DANA","81411144364","Muhammad Daffa Albani"],
+  ["DANA","81935514342","Winnie rezza pahlevi"],
+  ["DANA","82295850515","Pepi ananda"],
+  ["DANA","83891843760","ISMAWANSYAH"],
+  ["DANA","85762098965","Agus Salim"],
+  ["DANA","89609957874","ahmad heru anwar"],
+  ["DANA","83866612446","afriza hamdawi"],
+  ["DANA","85890912657","ARIFIN"],
+  ["DANA","87778407420","Andi Suhandi"],
+  ["OVO","89506421358","Kwet Min"],
+  ["DANA","85697210190","Muhammad Affandy Asdar"],
+  ["DANA","81265151996","Husaini"],
+  ["GOPAY","81277323776","Sulastri"],
+  ["DANA","82199453522","Tamrin"],
+  ["DANA","88227330375","Rio aji pranata"],
+  ["DANA","83189951886","SOLEH FAJAR"],
+  ["DANA","89630121599","Arni supiah"],
+  ["DANA","82282232051","Anton wahyudi"],
+  ["DANA","81385940500","Bayu Ajie Pratama"],
+  ["DANA","81375282332","Adek saputra"],
+  ["DANA","82277462009","sri wulandari"],
+  ["GOPAY","82278260343","m rizky wijaya"],
+  ["DANA","895411211385","cecep"],
+  ["DANA","85942884486","RIADI"],
+  ["GOPAY","81226241761","sujud prayogo"],
+  ["DANA","85259431439","Saiful"],
+  ["DANA","85398123307","Awal adi saputra"],
+  ["DANA","81245889499","IKHFA SAFAWI NORRAIN"],
+  ["DANA","82254782358","rian apriawan"],
+  ["DANA","85888090070","afri eriyanto"],
+  ["GOPAY","85809919430","AJI SANDRA"],
+  ["OVO","85655948355","I wayan budi indrajaya"],
+  ["DANA","85642613204","KHOIRUL ANWAR"],
+  ["DANA","83176575723","Firmansyah"],
+  ["DANA","81229105558","Meiritanto"],
+  ["DANA","85244701836","Andi Rusmin"],
+  ["DANA","82315141414","ACEP FERNANDO"],
+  ["GOPAY","82185810418","RIO REPANGGA"],
+  ["DANA","87858203239","muhammad anwar"],
+  ["OVO","882015152723","jenri saragih"],
+  ["DANA","81397576251","Ryan martin"],
+  ["DANA","85280360059","Tri kurniawan"],
+  ["DANA","82382229280","Indra Wahyu maulana"],
+  ["DANA","83841914257","Arianto"],
+  ["DANA","83813757340","yoga ferdianto"],
+  ["DANA","85379195529","GALIH RISKI BUDIMAN PUTRA"],
+  ["DANA","85279974167","hasan basri"],
+  ["DANA","85788703597","Anisah aryati"],
+  ["DANA","87742892854","Mujihatno"],
+  ["OVO","83834800656","Jono"],
+  ["DANA","82244236655","Muhammad usman ainul muttaqin"],
+  ["DANA","85843732328","Muhammad nur faqih"],
+  ["DANA","85373987649","Fabert Salomo purba"],
+  ["GOPAY","82283540519","Misnati"],
+  ["DANA","82359252222","Frandy"],
+  ["GOPAY","83844672630","Bowo"],
+  ["DANA","83853955023","MIKAEL"],
+  ["DANA","81274638572","Rio riskita sanjaya"],
+  ["GOPAY","82261527794","Eka yuda pratama"],
+  ["DANA","85358862080","RIKI WENDI CITRA SARAGIH"],
+  ["DANA","87729790197","HAYATI"],
+  ["DANA","83893465096","Arinal"],
+  ["DANA","85651161908","RAFII"],
+  ["DANA","85954046145","RAMADAN JM"],
+  ["DANA","081374949412","Sehat rijal pasaribu"],
+  ["DANA","082277888893","heri apriandi"],
+  ["GOPAY","081314150626","RUDIANTO"],
+  ["DANA","085397086694","Ahmad da'i"],
+  ["DANA","081226532403","Muhammad romadhon"],
+  ["GOPAY","0895406090263","Akhmad sanusi"],
+  ["DANA","082353143949","Asse"],
+  ["DANA","085761301797","Dodysetya kamal sitompul"],
+  ["DANA","081398792308","Reza muhamad fauzan"],
+  ["GOPAY","085710534448","erik susanto"],
+  ["DANA","08978748136","Novaldo Apriendar"],
+  ["DANA","081263646880","Izhar hutagalung"],
+  ["GOPAY","082294100945","Rael lumbanraja"],
+  ["DANA","085217269489","febri suhardianto"],
+  ["GOPAY","081348531048","Asniati"],
+  ["DANA","081332800852","NANANG SUPARDI"],
+  ["DANA","3901081381578100","Suhendi"],
+  ["DANA","082210041989","Dwi Siswoyo"],
+  ["GOPAY","081275194582","INRA PERNANDO MATONDANG"],
+  ["GOPAY","082288054294","Toni"],
+  ["DANA","085814699924","Usep Rahman s"],
+  ["OVO","082387660259","Adryan revino syahputra"],
+  ["DANA","81370847101","Hartama purba"],
+  ["DANA","08131084039","Dimas aditya pratama"],
+  ["DANA","087889029512","Rahmad hidayat"],
+  ["DANA","085788085142","Ecih"],
+  ["DANA","081228670887","Slamet Priyanto"],
+  ["GOPAY","082223312821","very kunto wibisono"],
+  ["DANA","081347138492","Ahmad sodikin"],
+  ["DANA","08137050577","ABET MENDROFA"],
+  ["OVO","085281181164","muhamad rizki p. alam"],
+  ["GOPAY","085213546077","Ridwan"],
+  ["DANA","0895321074809","Bakhrudin isro Al jihad"],
+  ["DANA","08995139100","ENER"],
+  ["DANA","082235186829","KRISTIAN EVANES SINAGULA"],
+  ["DANA","081234599203","Tri Agung Laras"],
+  ["DANA","081357118946","Fendy hari budiawan"],
+  ["DANA","083150731875","Sidik Waluyo"],
+  ["DANA","089601529023","Ridho dwi januar"],
+  ["DANA","083137073856","Ronaldo Parningotan zalukhu"],
+  ["DANA","081271421874","Bram pratama putra"],
+  ["DANA","089508573008","HABIBI"],
+  ["DANA","082247655866","andhy sarifuddin"],
+  ["DANA","085859751369","Doni irawan"],
+  ["DANA","082260275637","Ivan Maulana pamungkas"],
+  ["DANA","085720861830","Siti nurendah pitriani"],
+  ["DANA","085285779077","Ahmad Gazali"],
+  ["DANA","081906089118","SAHADI"],
+  ["DANA","085249556138","Saipul Anam"],
+  ["DANA","081380566060","DR ADE RINES SATRIYA"],
+  ["DANA","085141205235","Roisul anam"],
+  ["DANA","081314382542","Zainudin"],
+  ["GOPAY","0895351956532","M oka abdi negara"],
+  ["GOPAY","082116045579","Nurhidayat"],
+  ["GOPAY","082277392214","bayu binardi"],
+  ["DANA","085693503823","Andri hermawan"],
+  ["DANA","087750580654","thobib jamil husen"],
+  ["DANA","085745713336","Siva Dias pramana putra"],
+  ["GOPAY","089637352571","risyad verian albar"],
+  ["DANA","085695526584","sultan raka adiatma"],
+  ["DANA","085381028930","ROHIM"],
+  ["DANA","08211653256","Khairul anwar"],
+  ["DANA","081346455626","Elma tiana"],
+  ["DANA","081249406890","Andika saputro"],
+  ["DANA","082112979128","Yulis Kristianto"],
+  ["DANA","082311337753","MUHAMAD ALDI"],
+  ["DANA","083122151101","MOHAMMAD RUSE"],
+  ["DANA","085727928792","Ari satria putra"],
+  ["DANA","083198207292","Havif zul syahputra"],
+  ["DANA","088245816809","Dewanto"],
+  ["DANA","082192550590","Edi Irawan"],
+  ["DANA","082234127119","Ahmad kurniawan"],
+  ["DANA","0895351229706","Purwanto"],
+  ["DANA","081387421044","Muhammad Yusni"],
+  ["DANA","085119443829","NIZAM HELMI LUBIS"],
+  ["OVO","085772564979","Rachman"],
+  ["DANA","082276543622","rizky ramadhan hasibuan"],
+  ["DANA","085320033551","Yudi susanto"],
+  ["GOPAY","081262437501","SYAHRUL BAHAGIA SITORUS"],
+  ["GOPAY","082114662441","Ajat sudrajat"],
+  ["DANA","089512033958","nanda juniartati"],
+  ["DANA","089678451105","M FITRAH MAULANA"],
+  ["DANA","081376166357","Josua simarmata"],
+  ["DANA","082294059997","Rustam um"],
+  ["DANA","082213934179","Johan panggabean"],
+  ["DANA","0895371004315","SUHARTO"],
+  ["DANA","0881011802265","Indah permata sari"],
+  ["DANA","085809077320","Yudian syahputra"],
+  ["DANA","081343064858","muhammad rafi rafsanjani"],
+  ["DANA","082180236670","ROBIHIN RIZKILLAH"],
+  ["DANA","081929555554","HAPIZI"],
+  ["GOPAY","085270371342","nailul autar ss"],
+  ["DANA","085273164108","Yuli trianto"],
+  ["DANA","0895329818532","imran ikhwani"],
+  ["DANA","082111118754","Fikri ali firdaus"],
+  ["DANA","081263321005","RUDI HANDOKO"],
+  ["GOPAY","085882490801","Heri"],
+  ["DANA","082331726800","Mohammad Holek"],
+  ["DANA","085219667874","Eko yazid kurniawan"],
+  ["DANA","082282349505","Fauzan"],
+  ["DANA","082180765431","ROFIFAH KHOIRUNNISA"],
+  ["DANA","088229269072","HADI SUTADY"],
+  ["DANA","082254923955","Ade fathurriad"],
+  ["DANA","081269093555","Abdul Malik Matondang"],
+  ["DANA","081379112499","Yufi darmanda"],
+  ["GOPAY","083131861825","Nikmah"],
+  ["DANA","083834731614","Fakri"],
+  ["DANA","088286036016","Susanto"],
+  ["OVO","081373666983","Faisal Ramadhona"],
+  ["DANA","081263317377","Wendy Suwito Saracih"],
+  ["DANA","085722011014","RAHMAN FADILAH"],
+  ["DANA","088224142489","DESTA HADIANTO WIBOWO"],
+  ["DANA","082154942161","Ikhda khoiri"],
+  ["DANA","085155028552","Choirul Arif Maulana"],
+  ["DANA","081250748196","Anton apriyanto"],
+  ["GOPAY","081541149101","MUHAMMAD AGUNG JULIANSYAH"],
+  ["DANA","081353515366","Hasnawati Daressa"],
+  ["GOPAY","085774080570","Denis Ardiansyah"],
+  ["DANA","087774772019","Moh Lutfi"],
+  ["DANA","082339432649","panji ibnu maliki"],
+  ["DANA","081269431748","IRWAN SYAHPUTRA"],
+  ["DANA","082277074629","Mabra Salda"],
+  ["DANA","085778351635","Ali subrata"],
+  ["DANA","085793820378","kurniawan"],
+  ["OVO","081377474576","Beni ibrahim"],
+  ["GOPAY","081378412787","RAHMAT APANDI NASUTI"],
+  ["DANA","085176723240","ardi pulungjaya"],
+  ["DANA","085326930614","Wahyu Tri Astamto"],
+  ["DANA","085337354688","Dani aprianto"],
+  ["DANA","08983777615","Budi hartono"],
+  ["DANA","085655513287","Suhadak"],
+  ["DANA","085759720581","RIKI ARYATAMA RAMADHAN"],
+  ["GOPAY","085943632314","Dwi novit fadhillah"],
+  ["DANA","0881026689105","Khusnul yakin"],
+  ["OVO","089699466049","MOH.FAJRING"],
+  ["DANA","085219025207","Risman"],
+  ["GOPAY","085643814284","Agus sopyan"],
+  ["DANA","081290364967","Juhana"],
+  ["DANA","083162306593","fadli harizul hakim"],
+  ["DANA","085892945952","Rully permana"],
+  ["DANA","082333399385","Akbar hermansyah"],
+  ["DANA","085765540951","marcel enni renata manik"],
+  ["DANA","083192294093","RISKY CHANDRA"],
+  ["DANA","083865722922","MUHAMAD LUKMANUL HAKIM"],
+  ["DANA","082244999772","Firdaus"],
+  ["DANA","085804142273","MIFTAHUL LATIF"],
+  ["DANA","085363100292","Rendy Navy Wicaksono"],
+  ["DANA","082148551911","Iqbal"],
+  ["DANA","081229977681","mardiyono"],
+  ["DANA","081358946096","Roy Saputra"],
+  ["GOPAY","082319778631","Ardillah"],
+  ["OVO","08126418405","M yusuf rasyid munthe"],
+  ["DANA","083133699331","MUNIR MUSEN"],
+  ["DANA","082236323729","Devi sri cempala"],
+  ["DANA","082335435502","Inggrid"],
+  ["DANA","085345511796","TAUFIK HIDAYAT"],
+  ["DANA","082118271218","Hagis maulaya Tsani"],
+  ["DANA","0895406167927","M Zalmi Rinaldi"],
+  ["DANA","81918262953","Euis suwangsih"],
+  ["DANA","082370732924","Darmadi"],
+  ["DANA","085819827285","SANTI"],
+  ["DANA","083865934199","RYO SLAMET RYANTO"],
+  ["DANA","088212236308","HAIRUL RAHMAN"],
+  ["DANA","085754060196","I wayan tarson"],
+  ["OVO","085755340468","YOGA ADITYA"],
+  ["DANA","082268153460","nur halimah"],
+  ["DANA","081347083315","Rawaldy Idianto"],
+  ["DANA","089687043861","Enjang komarudin"],
+  ["DANA","085606958033","SAHRIAL GERY DANUARTHA"],
+  ["DANA","083820638520","Ujang setiawan"],
+  ["DANA","082175418851","Dendi hardiansah"],
+  ["GOPAY","085754295318","EKO PRAYOGI"],
+  ["DANA","081385191994","SANDI ADITRILANI"],
+  ["DANA","081345125748","Maida Nursafitri"],
+  ["DANA","082297627476","GUNAWAN HARDIANSAH"],
+  ["DANA","083179335086","NAUVAL MAULIA ADLI"],
+  ["DANA","081378139418","Henkarya Susanto"],
+  ["DANA","0895804408860","Mohamad untung"],
+  ["DANA","083195777363","BADRI"],
+  ["DANA","085762421681","Deo manalu"],
+  ["DANA","085361412833","Ishak"],
+  ["DANA","085643774002","RIAN ERLANGGA PUTRA"],
+  ["GOPAY","83878123337","MAULANA ALAMSYAH ZIKRI MAKMUR"],
+  ["DANA","081318928212","Rizki Mawardi"],
+  ["DANA","081373881442","DARMA PUTRA AGUNG D"],
+  ["OVO","082173016414","ALESIO PERTORENARDO SILABAN"],
+  ["DANA","081930052398","Agun gunawan"],
+  ["OVO","08133367925","Nuning nur indah sari"],
+  ["DANA","082195832956","nadia tifara buyung"],
+  ["DANA","085924631175","A fahrudi Saputra"],
+  ["OVO","081331134440","antony sri hartono st"],
+  ["DANA","082275144892","RONAULI BR TAMBA"],
+  ["DANA","081358293134","Kanim"],
+  ["DANA","081260986090","Muhammad Yunan nasution"],
+  ["DANA","082279467816","Edi prayitno"],
+  ["DANA","087886707596","Samuel pareto simanungkalit"],
+  ["DANA","085792277146","ORNANDO KHTIANUN MIFTAHUS"],
+  ["GOPAY","083119951871","Gede ryki wahyudi kusuma"],
+  ["GOPAY","087842170051","LINTANG RAMADHAN SAPUTRI RATNA"],
+  ["DANA","082240275639","Karman"],
+  ["DANA","083863481875","TONNYANHO"],
+  ["DANA","088975350584","Imanullah sapto putro"],
+  ["GOPAY","081237898784","randy sinaga"],
+  ["DANA","081373227663","Gandi syaputra"],
+  ["GOPAY","085703526006","zata amani tarisfatih"],
+  ["DANA","087736003993","Herawati"],
+  ["GOPAY","087849458140","ghaluh Permana putra famy"],
+  ["DANA","082333666282","Hariadi"]
+];
+
+const STORAGE_KEY = 'rekening_done_v1';
+const pendingList  = document.getElementById('pendingList');
+const doneList     = document.getElementById('doneList');
+const doneSection  = document.getElementById('doneSection');
+const countEl      = document.getElementById('count');
+const searchInput  = document.getElementById('searchInput');
+const toast        = document.getElementById('toast');
+
+function loadDone() {
+  try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); }
+  catch { return new Set(); }
+}
+function saveDone(set) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...set])); } catch {}
+}
+
+let doneSet     = loadDone();
+let filterText  = '';
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toast.classList.remove('show'), 1500);
+}
+
+function copyText(text, btn, label) {
+  navigator.clipboard.writeText(text).then(() => {
+    showToast(label + ' disalin: ' + text);
+    const orig = btn.textContent;
+    btn.classList.add('copied');
+    btn.textContent = '✓ Copied';
+    setTimeout(() => { btn.classList.remove('copied'); btn.textContent = orig; }, 1000);
+  }).catch(() => showToast('Gagal copy'));
+}
+
+function makeCard(app, num, name, idx, isDone) {
+  const card = document.createElement('div');
+  card.className = 'card' + (isDone ? ' done-card' : '');
+
+  const info = document.createElement('div');
+  info.className = 'info';
+  const bc = app.replace(/\s/g, '');
+  info.innerHTML = `<span class="badge ${bc}">${app}</span>
+                    <div class="name">${name}</div>
+                    <div class="num">${num}</div>`;
+
+  const btnGroup = document.createElement('div');
+  btnGroup.className = 'btn-group';
+
+  const btnApp = document.createElement('button');
+  btnApp.className = 'btn btn-app';
+  btnApp.textContent = app;
+  btnApp.onclick = () => copyText(app, btnApp, 'Aplikasi');
+
+  const btnNum = document.createElement('button');
+  btnNum.className = 'btn btn-num';
+  btnNum.textContent = '📋 No. Rek';
+  btnNum.onclick = () => copyText(num, btnNum, 'No. Rekening');
+
+  const btnName = document.createElement('button');
+  btnName.className = 'btn btn-name';
+  btnName.textContent = '📋 Nama';
+  btnName.onclick = () => copyText(name, btnName, 'Nama');
+
+  const btnDone = document.createElement('button');
+  btnDone.className = 'btn-done' + (isDone ? ' is-done' : '');
+  btnDone.textContent = isDone ? '✔ Done' : '✔ Done';
+  btnDone.title = isDone ? 'Sudah diproses' : 'Tandai sudah diproses';
+  if (!isDone) {
+    btnDone.onclick = () => {
+      doneSet.add(idx);
+      saveDone(doneSet);
+      render(filterText);
+      showToast('Ditandai selesai: ' + name);
+    };
+  }
+
+  btnGroup.appendChild(btnApp);
+  btnGroup.appendChild(btnNum);
+  btnGroup.appendChild(btnName);
+  btnGroup.appendChild(btnDone);
+
+  if (isDone) {
+    const btnUndo = document.createElement('button');
+    btnUndo.className = 'btn-undo';
+    btnUndo.textContent = 'Batalkan';
+    btnUndo.onclick = () => {
+      doneSet.delete(idx);
+      saveDone(doneSet);
+      render(filterText);
+      showToast('Dibatalkan: ' + name);
+    };
+    btnGroup.appendChild(btnUndo);
+  }
+
+  card.appendChild(info);
+  card.appendChild(btnGroup);
+  return card;
+}
+
+function render(filter = '') {
+  filterText = filter;
+  pendingList.innerHTML = '';
+  doneList.innerHTML = '';
+  const f = filter.toLowerCase().trim();
+  let shownPending = 0, shownDone = 0;
+
+  RAW.forEach(([app, num, name], idx) => {
+    if (f && !(app.toLowerCase().includes(f) || num.includes(f) || name.toLowerCase().includes(f))) return;
+    const isDone = doneSet.has(idx);
+    const card = makeCard(app, num, name, idx, isDone);
+    if (isDone) { doneList.appendChild(card); shownDone++; }
+    else         { pendingList.appendChild(card); shownPending++; }
+  });
+
+  const total = shownPending + shownDone;
+  countEl.textContent = `Menampilkan ${total} dari ${RAW.length} data · ${shownPending} belum · ${shownDone} selesai`;
+  doneSection.style.display = shownDone > 0 ? 'block' : 'none';
+}
+
+searchInput.addEventListener('input', e => render(e.target.value));
+render();
+</script>
+
+</body>
+</html>
